@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Plant Watering System - Antigravity</title>
+  
+  <!-- Load Matter.js physics engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+  
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #f4f4f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    canvas {
+      display: block;
+    }
+    #ui-layer {
+      position: absolute;
+      top: 30px;
+      width: 100%;
+      text-align: center;
+      pointer-events: none; /* Lets you click through the text to grab the blocks */
+      color: #333;
+    }
+    h1 { margin: 0; font-size: 3rem; color: #2c3e50; }
+    p { font-size: 1.2rem; color: #7f8c8d; }
+  </style>
+</head>
+<body>
+
+  <!-- Static Text Layer -->
+  <div id="ui-layer">
+    <h1>Smart Plant Watering System</h1>
+    <p>By Dhairya, Vidhi, Chaitali & Bhavya | Guided by Prof. Bhagyashri Deshmukh</p>
+    <p><em>(Click and throw the blocks around!)</em></p>
+  </div>
+
+  <script>
+    // 1. Setup the Physics Engine
+    const { Engine, Render, Runner, Bodies, Composite, Mouse, MouseConstraint } = Matter;
+
+    const engine = Engine.create();
+    
+    // THE SECRET SAUCE: Negative Y gravity makes things float UP!
+    engine.world.gravity.y = -0.5; 
+
+    // 2. Setup the Canvas Renderer
+    const render = Render.create({
+      element: document.body,
+      engine: engine,
+      options: {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        wireframes: false,
+        background: 'transparent'
+      }
+    });
+
+    // 3. Create the Floating "Project Blocks"
+    // (x, y, width, height)
+    const arduinoBlock = Bodies.rectangle(window.innerWidth / 2 - 150, window.innerHeight + 100, 200, 80, { 
+      render: { sprite: { texture: 'https://via.placeholder.com/200x80/00979D/FFFFFF?text=Arduino+Uno' } },
+      restitution: 0.9 // Bounciness
+    });
+    
+    const pumpBlock = Bodies.rectangle(window.innerWidth / 2, window.innerHeight + 150, 200, 80, { 
+      render: { sprite: { texture: 'https://via.placeholder.com/200x80/3498db/FFFFFF?text=Water+Pump' } },
+      restitution: 0.9
+    });
+
+    const sensorBlock = Bodies.rectangle(window.innerWidth / 2 + 150, window.innerHeight + 100, 200, 80, { 
+      render: { sprite: { texture: 'https://via.placeholder.com/200x80/e67e22/FFFFFF?text=Moisture+Sensor' } },
+      restitution: 0.9
+    });
+
+    const relayBlock = Bodies.rectangle(window.innerWidth / 2, window.innerHeight + 200, 200, 80, { 
+      render: { sprite: { texture: 'https://via.placeholder.com/200x80/e74c3c/FFFFFF?text=5V+Relay' } },
+      restitution: 0.9
+    });
+
+    // 4. Create Invisible Boundaries so blocks don't float off the screen forever
+    const thickness = 50;
+    const ground = Bodies.rectangle(window.innerWidth / 2, window.innerHeight + thickness/2, window.innerWidth, thickness, { isStatic: true });
+    const ceiling = Bodies.rectangle(window.innerWidth / 2, -thickness/2, window.innerWidth, thickness, { isStatic: true });
+    const leftWall = Bodies.rectangle(-thickness/2, window.innerHeight / 2, thickness, window.innerHeight, { isStatic: true });
+    const rightWall = Bodies.rectangle(window.innerWidth + thickness/2, window.innerHeight / 2, thickness, window.innerHeight, { isStatic: true });
+
+    // Add everything to the world
+    Composite.add(engine.world, [arduinoBlock, pumpBlock, sensorBlock, relayBlock, ground, ceiling, leftWall, rightWall]);
+
+    // 5. Add Interactivity (Click and Drag)
+    const mouse = Mouse.create(render.canvas);
+    const mouseConstraint = MouseConstraint.create(engine, {
+      mouse: mouse,
+      constraint: {
+        stiffness: 0.2,
+        render: { visible: false }
+      }
+    });
+    Composite.add(engine.world, mouseConstraint);
+    render.mouse = mouse; // Keep mouse in sync with rendering
+
+    // 6. Run the Engine
+    Render.run(render);
+    Runner.run(Runner.create(), engine);
+
+    // Update boundaries if the window is resized
+    window.addEventListener('resize', () => {
+      render.canvas.width = window.innerWidth;
+      render.canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>

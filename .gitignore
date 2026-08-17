@@ -1,0 +1,17 @@
+# Arduino build and temporary files
+build/
+*.hex
+*.elf
+*.bin
+*.map
+*.o
+*.a
+*.sym
+*.eep
+*.lss
+
+# Editor and OS specific files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
